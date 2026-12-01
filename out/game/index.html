@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verdant Vale — a gardening game</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #2f3a2d;
+    font-family: system-ui, sans-serif;
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+  }
+  #wrap {
+    width: 1280px;
+    max-width: 100vw;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    cursor: pointer;
+  }
+  #help {
+    color: #c9d6b8;
+    font-size: 14px;
+    padding: 10px 16px 18px;
+    line-height: 1.5;
+  }
+  #help b { color: #f7f3e8; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game" width="1280" height="800"></canvas>
+  <div id="help">
+    <b>Verdant Vale.</b> Plant seeds, water them, harvest when ripe, sell the
+    basket, and mind the seasons — each season favours one crop. Keys:
+    <b>1–5</b> tools, <b>Q W E R T</b> seeds, <b>Space</b> end day.
+    Crops grow only on nights their soil is wet and rich.
+  </div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
