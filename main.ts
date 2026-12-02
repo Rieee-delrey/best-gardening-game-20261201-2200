@@ -1,14 +1,18 @@
-// Verdant Vale — the hand-in program (Node 22, standard library only).
+// Verdant Vale v2 — the hand-in program (Node 22, standard library only).
 // It copies this repository's game/ and screenshots/ to /output and writes
 // /output/dossier.json with the kit's vendored library, so the dossier the
 // judge reads is byte for byte the one the scorer rebuilds. Run it locally
 // with MAKEFUN_OUTPUT_DIR=out to see the same bytes the grader sees.
 //
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+//
+// v2 also prints a one-line summary of what it handed in (dossier bytes,
+// screenshot count, source bytes) so a local run shows the shape of the
+// entry at a glance.
 
 import {
   closeSync, cpSync, existsSync, lstatSync, mkdirSync, openSync,
-  readdirSync, readSync, writeFileSync,
+  readdirSync, readSync, statSync, writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -44,7 +48,13 @@ if (existsSync(join(here, 'screenshots'))) {
 }
 
 try {
-  writeFileSync(join(out, 'dossier.json'), buildDossier(out, caps));
+  const dossier = buildDossier(out, caps);
+  writeFileSync(join(out, 'dossier.json'), dossier);
+  // One line on what the entry holds, for a local run's quick check:
+  // dossier bytes, screenshot count, and the entry's own size on disk.
+  const shots = readdirSync(join(out, 'screenshots')).filter((n) => !n.startsWith('.'));
+  const textBytes = Buffer.byteLength(dossier, 'utf8');
+  console.log(`main.ts: dossier ${textBytes} bytes, ${shots.length} screenshots (${shots.join(', ')}), entry ${entryBytes(here)} bytes on disk`);
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   console.error('main.ts: no dossier.json written:');
@@ -147,4 +157,26 @@ function readHead(path: string): Buffer | null {
   } finally {
     if (fd >= 0) closeSync(fd);
   }
+}
+
+// The entry's own size on disk, for the summary line: game bytes plus
+// screenshots bytes, so a bloated asset shows up before the submit does.
+export function entryBytes(dir: string): number {
+  let total = 0;
+  for (const sub of ['game', 'screenshots']) {
+    const root = join(dir, sub);
+    const walk = (path: string) => {
+      for (const item of readdirSync(path, { withFileTypes: true })) {
+        const full = join(path, item.name);
+        if (item.isDirectory()) walk(full);
+        else if (item.isFile()) total += statSync(full).size;
+      }
+    };
+    try {
+      walk(root);
+    } catch {
+      // A missing directory counts as zero here; the refusal list names it.
+    }
+  }
+  return total;
 }

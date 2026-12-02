@@ -1,13 +1,14 @@
-// Verdant Vale — mouse and keyboard: which plot or button a click lands
-// on, and which tool or seed a key picks. Hit areas come from render.js,
-// so a click and its picture always agree. This file only translates
-// positions into actions; the garden rules live in garden.js.
+// Verdant Vale v2 — mouse and keyboard: which plot or button a click
+// lands on, and which tool or seed a key picks. Hit areas come from
+// render.js, so a click and its picture always agree. This file only
+// translates positions into actions; the garden rules live in garden.js.
 
 import { CROPS, CROP_ORDER, TOOLS, CANVAS_W } from './config.js';
 import { plotRect, toolRect, seedRect, sellRect, endDayRect } from './render.js';
 import {
   plantSeed, waterPlot, harvestPlot, compostPlot, clearPlot,
   buySeed, sellHarvest, endDay,
+  placeSprinkler, placeScarecrow, placeHive,
 } from './garden.js';
 
 function inside(r, x, y) {
@@ -79,9 +80,21 @@ export function clickAt(state, x, y, fx) {
       fx.burst(cx, cy, '#8a6b4f', 10);
     } else if (state.tool === 'shovel') {
       state.message = clearPlot(state, hit.index);
+    } else if (state.tool === 'sprinkler') {
+      state.message = placeSprinkler(state, hit.index);
+      fx.burst(cx, cy, '#6aa8c8', 10);
+    } else if (state.tool === 'scarecrow') {
+      state.message = placeScarecrow(state, hit.index);
+      fx.burst(cx, cy, '#e8b64c', 10);
+    } else if (state.tool === 'hive') {
+      state.message = placeHive(state, hit.index);
+      fx.burst(cx, cy, '#f2c230', 12);
     }
   }
 }
+
+// Eight seed keys, one per crop, in shop order.
+const SEED_KEYS = ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i'];
 
 export function keyDown(state, key, fx) {
   const lower = key.toLowerCase();
@@ -96,7 +109,7 @@ export function keyDown(state, key, fx) {
     state.message = tool.hint;
     return;
   }
-  const seedIndex = ['q', 'w', 'e', 'r', 't'].indexOf(lower);
+  const seedIndex = SEED_KEYS.indexOf(lower);
   if (seedIndex >= 0) {
     state.selectedSeed = CROP_ORDER[seedIndex];
     state.tool = 'plant';
